@@ -40,7 +40,7 @@ files = {
     "cyrillic.txt": "Доброго дня! Це тестовий файл кирилицею.\n".encode("utf-8"),
 }
 
-print("1. Encrypt, decrypt, compare SHA-256")
+print("Шифрування, розшифрування, порівняння SHA-256")
 for name, data in files.items():
     path = os.path.join(tmp, name)
     write_file(path, data)
@@ -48,9 +48,9 @@ for name, data in files.items():
     run("dec", KEY1, path + ".enc", path + ".dec")
 
     print()
-    print(name, "-", len(data), "bytes, encrypted file", os.path.getsize(path + ".enc"), "bytes")
-    print("original ", sha256(path))
-    print("decrypted", sha256(path + ".dec"))
+    print(name, "-", len(data), "байтів, зашифрований файл", os.path.getsize(path + ".enc"), "байтів")
+    print("оригінал    ", sha256(path))
+    print("розшифровано", sha256(path + ".dec"))
 
 print()
 print("2. MAC")
@@ -59,46 +59,47 @@ tag, code = run("mac", KEY1, path)
 print("MAC", tag)
 
 out, code = run("verify", KEY1, path, tag)
-print("same file, same key:", out, "exit code", code)
+print("той самий файл, той самий ключ:", out, "код виходу", code)
 
 write_file(path, files["cyrillic.txt"] + b".")
 out, code = run("verify", KEY1, path, tag)
-print("one byte added to the file:", out, "exit code", code)
+print("до файлу додано один байт:", out, "код виходу", code)
 
 write_file(path, files["cyrillic.txt"])
 out, code = run("verify", KEY2, path, tag)
-print("another key:", out, "exit code", code)
+print("інший ключ:", out, "код виходу", code)
 
 print()
-print("3. Encrypt-then-MAC, key 1 for encryption and key 2 for MAC")
+print("Encrypt-then-MAC, ключ 1 для шифрування і ключ 2 для MAC")
 secret = os.path.join(tmp, "secret.txt")
 packet = os.path.join(tmp, "secret.enc")
 write_file(secret, "Таємне повідомлення для отримувача.".encode("utf-8"))
 
 run("enc", KEY1, secret, packet)
 tag, code = run("mac", KEY2, packet)
-print("sender: MAC of the ciphertext", tag)
+print("відправник: MAC шифротексту", tag)
 
 out, code = run("verify", KEY2, packet, tag)
-print("recipient, packet not changed: verify", out)
+print("одержувач, пакет не змінено: verify", out)
 run("dec", KEY1, packet, secret + ".dec")
-print("decrypted file SHA-256 equals the original:", sha256(secret) == sha256(secret + ".dec"))
+print("SHA-256 оригіналу     ", sha256(secret))
+print("SHA-256 розшифрованого", sha256(secret + ".dec"))
 
 damaged = bytearray(read_file(packet))
 damaged[12] = damaged[12] ^ 1
 write_file(packet, bytes(damaged))
 out, code = run("verify", KEY2, packet, tag)
-print("recipient, one bit changed on the way: verify", out, "so the file is not decrypted")
+print("одержувач, по дорозі змінено один біт: verify", out, "тому файл не розшифровується")
 
 print()
-print("4. Key checks")
+print("Перевірка ключів")
 path = os.path.join(tmp, "cyrillic.txt")
 
 out, code = run("mac", "0101010101010101", path)
-print("weak key:", out, "exit code", code)
+print("слабкий ключ:", out, "код виходу", code)
 
 out, code = run("mac", "01FE01FE01FE01FE", path)
-print("semi-weak key:", out, "exit code", code)
+print("напівслабкий ключ:", out, "код виходу", code)
 
 out, code = run("mac", "0023456789ABCDEF", path)
-print("wrong parity:", out, "exit code", code)
+print("неправильна парність:", out, "код виходу", code)
