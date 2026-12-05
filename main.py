@@ -16,18 +16,6 @@ def write_file(path, data):
         f.write(data)
 
 
-def hex_to_bytes(text, size):
-    try:
-        data = bytes.fromhex(text)
-    except ValueError:
-        raise ValueError("очікується hex-рядок")
-
-    if len(data) != size:
-        raise ValueError("очікується " + str(size * 2) + " hex-символів")
-
-    return data
-
-
 def run_enc(key_bits, in_path, out_path):
     data = read_file(in_path)
     result = cbc_encrypt(data, key_bits, os.urandom(8))
@@ -51,7 +39,7 @@ def run_mac(key_bits, in_path):
 
 
 def run_verify(key_bits, in_path, tag_hex):
-    tag = hex_to_bytes(tag_hex, 8)
+    tag = bytes.fromhex(tag_hex)
 
     if verify_mac(read_file(in_path), key_bits, tag):
         print("OK")
@@ -62,7 +50,7 @@ def run_verify(key_bits, in_path, tag_hex):
 
 
 def run_block(key_bits, block_hex, trace):
-    block_bytes = hex_to_bytes(block_hex, 8)
+    block_bytes = bytes.fromhex(block_hex)
     subkeys = make_subkeys(key_bits)
     block_bits = bytes_to_bits(block_bytes)
 
@@ -75,7 +63,7 @@ def run_block(key_bits, block_hex, trace):
 
 def interactive():
     mode = input("Режим (enc, dec, mac, verify): ").strip()
-    key_hex = getpass.getpass("Ключ (16 hex-символів, не показується): ")
+    key_hex = getpass.getpass("Ключ (16 hex-символів): ")
     key_bits = parse_key(key_hex)
     in_path = input("Вхідний файл: ").strip()
 
@@ -130,9 +118,6 @@ def main():
 
     except ValueError as error:
         print("Помилка:", error)
-        return 2
-    except FileNotFoundError as error:
-        print("Помилка: файл не знайдено:", error.filename)
         return 2
 
 

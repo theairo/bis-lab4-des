@@ -65,13 +65,6 @@ def bits_to_hex(bits):
     return format(int(bits, 2), "0" + str(width) + "X")
 
 
-def group_bits(bits, size):
-    groups = []
-    for i in range(0, len(bits), size):
-        groups.append(bits[i:i + size])
-    return " ".join(groups)
-
-
 def des_block(block_bits, subkeys, trace=False):
     bits = permute(block_bits, IP)
     left = bits[:32]
@@ -88,7 +81,7 @@ def des_block(block_bits, subkeys, trace=False):
 
         if trace:
             print("Round", i + 1)
-            print("K" + str(i + 1), "=", group_bits(subkeys[i], 6))
+            print("K" + str(i + 1), "=", subkeys[i])
             print("L" + str(i + 1), "=", bits_to_hex(left), "R" + str(i + 1), "=", bits_to_hex(right))
 
     combined = right + left
